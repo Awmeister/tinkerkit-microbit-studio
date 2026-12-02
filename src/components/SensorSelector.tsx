@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import type { Sensor, SensorCategory } from '../types';
 import { SensorIcon } from './SensorIcon';
-import { Check, Info, SlidersHorizontal, Package, Cpu } from 'lucide-react';
+import { PixelIcon } from './PixelSprites';
+import { useArcadeSound } from '../utils/SoundContext';
 
 interface SensorSelectorProps {
   sensors: Sensor[];
@@ -20,9 +21,10 @@ export const SensorSelector: React.FC<SensorSelectorProps> = ({
   onSelectAll,
   onClearAll,
   onSelectOnlyCategory,
-  onOpenSensorDetail
+  onOpenSensorDetail,
 }) => {
   const [activeTab, setActiveTab] = useState<'all' | SensorCategory>('all');
+  const { playSelect, playDeselect, playTab, playClick } = useArcadeSound();
 
   const filteredSensors = sensors.filter(sensor => {
     if (activeTab === 'all') return true;
@@ -32,147 +34,212 @@ export const SensorSelector: React.FC<SensorSelectorProps> = ({
   const tinkerKitCount = sensors.filter(s => s.category === 'tinker_kit').length;
   const v2Count = sensors.filter(s => s.category === 'microbit_v2').length;
 
+  const handleToggle = (sensorId: string, currentlySelected: boolean) => {
+    if (currentlySelected) {
+      playDeselect();
+    } else {
+      playSelect();
+    }
+    onToggleSensor(sensorId);
+  };
+
   return (
-    <section className="py-8 border-b border-slate-800 bg-slate-900/40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Sektionsoverskrift og pædagogisk intro */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Hvilke sensorer vil du arbejde med?
-            </h2>
-            <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-              Klik på de moduler og sensorer, du har liggende foran dig. Hjemmesiden finder automatisk ud af, hvilke fede projekter du kan bygge lige nu!
-            </p>
+    <section className="py-7 sm:py-9 px-4 sm:px-6 lg:px-8 border-b-4 border-[#181425] bg-[#DDD3C6]">
+      {/* Sektionsoverskrift og hurtig-knapper */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <div className="inline-flex items-center space-x-2 mb-2">
+            <span className="pixel-badge px-2 py-0.5 bg-[#DF3226] text-white text-[10px]">
+              1P UDSTYR
+            </span>
+            <span className="font-pixel text-[11px] text-[#4A423C]">
+              {selectedSensorIds.length} af {sensors.length} moduler valgt
+            </span>
           </div>
-
-          {/* Hurtig-handlinger */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={onSelectAll}
-              className="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all duration-150 active:scale-[0.99]"
-            >
-              Vælg alle ({sensors.length})
-            </button>
-            <button
-              onClick={() => onSelectOnlyCategory('tinker_kit')}
-              className="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all duration-150 active:scale-[0.99]"
-            >
-              Kun Tinker Kit
-            </button>
-            <button
-              onClick={() => onSelectOnlyCategory('microbit_v2')}
-              className="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all duration-150 active:scale-[0.99]"
-            >
-              Kun micro:bit v2
-            </button>
-            <button
-              onClick={onClearAll}
-              className="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800 transition-all duration-150 active:scale-[0.99]"
-            >
-              Nulstil
-            </button>
-          </div>
+          <h2 className="font-pixel text-lg sm:text-2xl font-bold text-[#181425] tracking-tight">
+            Hvilke sensorer vil du arbejde med?
+          </h2>
+          <p className="text-sm text-[#4A423C] mt-1 max-w-2xl font-medium">
+            Klik på de moduler og sensorer, du har liggende foran dig. Siden finder automatisk ud af, hvilke projekter du kan bygge lige nu.
+          </p>
         </div>
 
-        {/* Kategori-faner */}
-        <div className="flex flex-wrap items-center gap-2 mb-6">
+        {/* Hurtig-handlinger (arkadeknapper) */}
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <button
-            onClick={() => setActiveTab('all')}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 active:scale-[0.99] ${
-              activeTab === 'all'
-                ? 'bg-slate-800 text-cyan-300 border border-slate-700 font-semibold shadow-sm'
-                : 'bg-slate-900/60 hover:bg-slate-800/80 text-slate-400 border border-slate-800'
-            }`}
+            type="button"
+            onClick={() => {
+              playSelect();
+              onSelectAll();
+            }}
+            className="pixel-btn pixel-btn-cream px-2.5 py-1.5 text-[11px] whitespace-nowrap"
           >
-            <SlidersHorizontal className="w-4 h-4 text-slate-400" />
-            <span>Alle moduler ({sensors.length})</span>
+            Vælg alle ({sensors.length})
           </button>
-
           <button
-            onClick={() => setActiveTab('tinker_kit')}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 active:scale-[0.99] ${
-              activeTab === 'tinker_kit'
-                ? 'bg-slate-800 text-cyan-300 border border-slate-700 font-semibold shadow-sm'
-                : 'bg-slate-900/60 hover:bg-slate-800/80 text-slate-400 border border-slate-800'
-            }`}
+            type="button"
+            onClick={() => {
+              playTab();
+              onSelectOnlyCategory('tinker_kit');
+            }}
+            className="pixel-btn pixel-btn-lavender px-2.5 py-1.5 text-[11px] whitespace-nowrap"
           >
-            <Package className="w-4 h-4 text-slate-400" />
-            <span>ElecFreaks Tinker Kit ({tinkerKitCount})</span>
+            Kun Tinker Kit
           </button>
-
           <button
-            onClick={() => setActiveTab('microbit_v2')}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 active:scale-[0.99] ${
-              activeTab === 'microbit_v2'
-                ? 'bg-slate-800 text-cyan-300 border border-slate-700 font-semibold shadow-sm'
-                : 'bg-slate-900/60 hover:bg-slate-800/80 text-slate-400 border border-slate-800'
-            }`}
+            type="button"
+            onClick={() => {
+              playTab();
+              onSelectOnlyCategory('microbit_v2');
+            }}
+            className="pixel-btn pixel-btn-lavender px-2.5 py-1.5 text-[11px] whitespace-nowrap"
           >
-            <Cpu className="w-4 h-4 text-slate-400" />
-            <span>micro:bit v2 indbyggede ({v2Count})</span>
+            Kun micro:bit v2
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playDeselect();
+              onClearAll();
+            }}
+            className="pixel-btn pixel-btn-putty px-2.5 py-1.5 text-[11px] whitespace-nowrap"
+          >
+            Nulstil
           </button>
         </div>
+      </div>
 
-        {/* Sensor Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {filteredSensors.map(sensor => {
-            const isSelected = selectedSensorIds.includes(sensor.id);
+      {/* Kategori-faner som fysiske arkade-kontakter */}
+      <div className="flex flex-wrap items-center gap-2 mb-6 p-2 bg-[#CFC4B6] border-[3px] border-[#181425] shadow-[inset_0_3px_0_#B3A798]">
+        <button
+          type="button"
+          onClick={() => {
+            playTab();
+            setActiveTab('all');
+          }}
+          className={`pixel-btn px-3 py-1.5 text-xs space-x-2 ${
+            activeTab === 'all' ? 'pixel-btn-yellow' : 'pixel-btn-cream'
+          }`}
+        >
+          <PixelIcon name="layers" className="w-4 h-4 shrink-0" />
+          <span>Alle moduler ({sensors.length})</span>
+        </button>
 
-            return (
+        <button
+          type="button"
+          onClick={() => {
+            playTab();
+            setActiveTab('tinker_kit');
+          }}
+          className={`pixel-btn px-3 py-1.5 text-xs space-x-2 ${
+            activeTab === 'tinker_kit' ? 'pixel-btn-yellow' : 'pixel-btn-cream'
+          }`}
+        >
+          <PixelIcon name="package" className="w-4 h-4 shrink-0" />
+          <span>ElecFreaks Tinker Kit ({tinkerKitCount})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            playTab();
+            setActiveTab('microbit_v2');
+          }}
+          className={`pixel-btn px-3 py-1.5 text-xs space-x-2 ${
+            activeTab === 'microbit_v2' ? 'pixel-btn-yellow' : 'pixel-btn-cream'
+          }`}
+        >
+          <PixelIcon name="cpu" className="w-4 h-4 shrink-0" />
+          <span>micro:bit v2 indbyggede ({v2Count})</span>
+        </button>
+      </div>
+
+      {/* Sensor Grid — 16-bit hardware-patroner */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+        {filteredSensors.map(sensor => {
+          const isSelected = selectedSensorIds.includes(sensor.id);
+
+          return (
+            <div
+              key={sensor.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              onClick={() => handleToggle(sensor.id, isSelected)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleToggle(sensor.id, isSelected);
+                }
+              }}
+              className={`group relative cursor-pointer select-none border-[3px] border-[#181425] transition-transform duration-100 active:translate-x-[2px] active:translate-y-[2px] flex flex-col justify-between ${
+                isSelected
+                  ? 'bg-[#FFFBF4] shadow-[4px_4px_0_#181425] hover:-translate-x-[1px] hover:-translate-y-[1px]'
+                  : 'bg-[#EBE3D8] shadow-[2px_2px_0_#181425] opacity-90 hover:opacity-100 hover:bg-[#F5EFE6]'
+              }`}
+            >
+              {/* Top status-bjælke på valgte sensorer */}
               <div
-                key={sensor.id}
-                onClick={() => onToggleSensor(sensor.id)}
-                className={`group relative rounded-xl p-3.5 cursor-pointer border transition-all duration-150 select-none active:scale-[0.99] ${
-                  isSelected
-                    ? 'bg-slate-850/90 border-cyan-500/50 shadow-sm'
-                    : 'bg-slate-900/60 border-slate-800/80 hover:bg-slate-800/50 hover:border-slate-700'
+                className={`h-2 w-full border-b-2 border-[#181425] ${
+                  isSelected ? 'bg-[#2F75E2]' : 'bg-[#B9AEA0]'
                 }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  {/* Ikon og navn */}
-                  <div className="flex items-center space-x-2.5">
+              />
+
+              <div className="p-3.5 flex-1 flex flex-col justify-between overflow-hidden">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    {/* Pixel-sprite og navn */}
+                    <div className="flex items-start space-x-2.5 min-w-0 flex-1">
+                      <div
+                        className={`w-10 h-10 border-2 border-[#181425] flex items-center justify-center shrink-0 shadow-[2px_2px_0_#181425] ${
+                          isSelected ? 'bg-[#FFE42B]' : 'bg-[#DDD3C6]'
+                        }`}
+                      >
+                        <SensorIcon name={sensor.icon} className="w-7 h-7" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-retro-body text-[14px] font-bold text-[#181425] leading-tight break-words [overflow-wrap:anywhere] hyphens-auto">
+                          {sensor.name}
+                        </h3>
+                        <span className="text-[11px] font-code text-[#5C524A] block mt-0.5 truncate">
+                          {sensor.pinRecommendation}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Pixel afkrydsningsboks */}
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-150 ${
+                      className={`w-6 h-6 border-2 border-[#181425] flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? `bg-gradient-to-tr ${sensor.color} text-white shadow-sm`
-                          : 'bg-slate-800 text-slate-400 group-hover:text-slate-200'
+                          ? 'bg-[#2EB357] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.4)]'
+                          : 'bg-[#DDD3C6] text-transparent'
                       }`}
                     >
-                      <SensorIcon name={sensor.icon} className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-white group-hover:text-cyan-300 transition leading-snug">
-                        {sensor.name}
-                      </h4>
-                      <span className="text-[11px] font-mono text-slate-400 block mt-0.5">
-                        {sensor.pinRecommendation}
-                      </span>
+                      {isSelected && <PixelIcon name="check" className="w-3.5 h-3.5 animate-check-pop" />}
                     </div>
                   </div>
 
-                  {/* Afkrydsningsboks med pop-animation */}
-                  <div
-                    className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all duration-150 shrink-0 ${
-                      isSelected
-                        ? 'bg-cyan-500 border-cyan-400 text-cyan-950 shadow-sm'
-                        : 'border-slate-700 bg-slate-800/50 text-transparent'
-                    }`}
-                  >
-                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[3] animate-check-pop" />}
-                  </div>
+                  {/* Kort beskrivelse */}
+                  <p className="text-xs text-[#4A423C] mt-2.5 line-clamp-2 leading-relaxed font-medium">
+                    {sensor.shortDesc}
+                  </p>
                 </div>
 
-                {/* Kort beskrivelse */}
-                <p className="text-xs text-slate-400 mt-2.5 line-clamp-2 leading-relaxed">
-                  {sensor.shortDesc}
-                </p>
-
-                {/* Nederste linje med type-badge og Info knap */}
-                <div className="mt-3 pt-2.5 border-t border-slate-800/60 flex items-center justify-between">
-                  <span className="text-[10px] px-2 py-0.5 rounded font-mono uppercase tracking-wider font-medium bg-slate-950 border border-slate-800 text-slate-400">
+                {/* Nederste linje med signaltype og Info-knap */}
+                <div className="mt-3 pt-2.5 border-t-2 border-dashed border-[#BEB3A5] flex items-center justify-between gap-2">
+                  <span
+                    className={`text-[10px] px-2 py-0.5 border-2 border-[#181425] font-code font-bold uppercase ${
+                      sensor.signalType === 'i2c'
+                        ? 'bg-[#B9A8E8] text-[#181425]'
+                        : sensor.signalType === 'analog'
+                        ? 'bg-[#FFE42B] text-[#181425]'
+                        : sensor.signalType === 'digital'
+                        ? 'bg-[#9CE3FF] text-[#181425]'
+                        : 'bg-[#F3ECE2] text-[#181425]'
+                    }`}
+                  >
                     {sensor.signalType === 'i2c'
-                      ? 'I2C Bus'
+                      ? 'I2C bus'
                       : sensor.signalType === 'analog'
                       ? 'Analog 0-1023'
                       : sensor.signalType === 'digital'
@@ -184,18 +251,20 @@ export const SensorSelector: React.FC<SensorSelectorProps> = ({
                     type="button"
                     onClick={e => {
                       e.stopPropagation();
+                      playClick();
                       onOpenSensorDetail(sensor);
                     }}
-                    className="p-1 text-slate-400 hover:text-cyan-300 hover:bg-slate-700/60 rounded transition"
+                    className="p-1 bg-[#FFFBF4] hover:bg-[#FFE42B] border-2 border-[#181425] shadow-[1px_1px_0_#181425] transition-colors"
                     title={`Læs mere om ${sensor.name}`}
+                    aria-label={`Læs mere om ${sensor.name}`}
                   >
-                    <Info className="w-4 h-4" />
+                    <PixelIcon name="info" className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,32 +1,486 @@
 @import "tailwindcss";
 
+:root {
+  /* Daylight 16-bit Street-Arcade Palette (calibrated from Dribbble arcade cabinet) */
+  --sky-top: #54C6FF;
+  --sky-band: #6CD4FF;
+  --sky-horizon: #A8E7FF;
+
+  --ink: #181425;
+  --ink-muted: #4A423C;
+  --ink-soft: #6C625A;
+
+  --cabinet-body: #DDD3C6;
+  --cabinet-hi: #F3ECE2;
+  --cabinet-mid: #BEB3A5;
+  --cabinet-dark: #8D8175;
+  --panel-cream: #F6F0E6;
+  --panel-paper: #FFFBF4;
+
+  --marquee-a: #B9A8E8;
+  --marquee-b: #A18ED8;
+  --marquee-dark: #7B69B5;
+
+  --deck-top: #7A6961;
+  --deck-base: #62534C;
+  --deck-dark: #453A35;
+
+  --crt-bg: #261619;
+  --crt-stage: #4A2418;
+  --crt-floor: #6E391F;
+
+  --arcade-yellow: #FFE42B;
+  --arcade-yellow-hi: #FFF48C;
+  --arcade-yellow-lo: #D49E00;
+  --arcade-red: #DF3226;
+  --arcade-red-lo: #9B1B13;
+  --arcade-blue: #2F75E2;
+  --arcade-blue-lo: #1A4B9E;
+  --arcade-green: #2EB357;
+  --arcade-green-lo: #197A36;
+  --arcade-orange: #EA8C2A;
+  --arcade-orange-lo: #A85B10;
+  --arcade-cyan: #24B8E8;
+}
+
 @layer base {
+  html {
+    font-family: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+    background-color: var(--sky-top);
+    color: var(--ink);
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-slate-950 text-slate-100 antialiased min-h-screen selection:bg-cyan-500/30 selection:text-cyan-200;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--arcade-yellow);
+    color: var(--ink);
   }
 }
 
-/* Custom modern scrollbar */
+/* Typography helpers */
+.font-pixel-display {
+  font-family: 'Press Start 2P', monospace;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', monospace;
+}
+
+.font-retro-body {
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+}
+
+.font-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Pixel-crisp SVG rendering */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  shape-rendering: crispEdges;
+}
+
+/* 16-bit Daylight Striped Sky Background */
+.arcade-sky {
+  background-color: var(--sky-top);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 16px,
+      transparent 16px,
+      transparent 36px
+    ),
+    linear-gradient(180deg, #4CC2FF 0%, #6DD5FF 42%, #9CE3FF 82%, #C6F0FF 100%);
+  background-attachment: fixed;
+}
+
+/* Lavender-striped arcade marquee pattern (from TORA header) */
+.arcade-marquee-bg {
+  background-color: var(--marquee-a);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #C1B2EE 0px,
+    #C1B2EE 8px,
+    #A492DA 8px,
+    #A492DA 16px
+  );
+}
+
+/* Chain-link fence pixel dither pattern (from Dribbble foreground) */
+.arcade-fence-bg {
+  background-color: #365664;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(24, 20, 37, 0.55) 0px,
+      rgba(24, 20, 37, 0.55) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(220, 236, 114, 0.32) 0px,
+      rgba(220, 236, 114, 0.32) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+}
+
+/* Recessed CRT Screen surface */
+.crt-screen {
+  background-color: var(--crt-bg);
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.03) 50%,
+      rgba(0, 0, 0, 0.08) 50%
+    );
+  background-size: 100% 4px;
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 0 4px 0 rgba(0, 0, 0, 0.45),
+    inset 0 -3px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Warm mahogany CRT stage background (matching Street Fighter stage interior) */
+.crt-stage-bg {
+  background-color: #3E1F16;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 214, 153, 0.05) 0px,
+      rgba(255, 214, 153, 0.05) 3px,
+      transparent 3px,
+      transparent 10px
+    ),
+    linear-gradient(180deg, #321814 0%, #57291A 68%, #7D4424 68%, #63331A 100%);
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Authentic 16-bit Arcade Cabinet Casing & Panels */
+.arcade-cabinet-shell {
+  background-color: var(--cabinet-body);
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 4px 0 0 var(--cabinet-hi),
+    inset -4px 0 0 var(--cabinet-mid),
+    8px 8px 0 rgba(24, 20, 37, 0.28);
+}
+
+.pixel-panel {
+  background-color: var(--panel-cream);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 3px 0 #FFFFFF,
+    inset 0 -3px 0 var(--cabinet-mid),
+    4px 4px 0 var(--ink);
+}
+
+.pixel-panel-paper {
+  background-color: var(--panel-paper);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 2px 0 #FFFFFF,
+    inset 0 -3px 0 #E4DACB,
+    4px 4px 0 var(--ink);
+}
+
+.pixel-panel-flat {
+  background-color: var(--panel-paper);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 -2px 0 #E4DACB;
+}
+
+.pixel-panel-recessed {
+  background-color: #CFC4B6;
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 3px 0 #B3A798,
+    inset 0 -2px 0 #E8DFD3;
+}
+
+/* Chunky Double-Outlined Pixel Sticker Text (like TORA marquee) */
+.pixel-logo-text {
+  color: #EAE4DD;
+  text-shadow:
+    -2px -2px 0 #181425,
+    2px -2px 0 #181425,
+    -2px 2px 0 #181425,
+    2px 2px 0 #181425,
+    0 4px 0 #181425;
+}
+
+.pixel-title-shadow {
+  text-shadow: 2px 2px 0 #181425;
+}
+
+/* Tactile 3D Beveled Pixel Buttons */
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  font-family: 'Silkscreen', monospace;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 100ms ease;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    3px 3px 0 var(--ink);
+}
+
+.pixel-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    4px 4px 0 var(--ink);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.2),
+    1px 1px 0 var(--ink);
+}
+
+.pixel-btn:focus-visible {
+  outline: 3px solid var(--arcade-yellow);
+  outline-offset: 2px;
+}
+
+.pixel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pixel-btn-yellow {
+  background-color: var(--arcade-yellow);
+  color: var(--ink);
+}
+.pixel-btn-yellow:hover:not(:disabled) {
+  background-color: #FFF066;
+}
+
+.pixel-btn-red {
+  background-color: var(--arcade-red);
+  color: #FFFFFF;
+}
+.pixel-btn-red:hover:not(:disabled) {
+  background-color: #F0463A;
+}
+
+.pixel-btn-blue {
+  background-color: var(--arcade-blue);
+  color: #FFFFFF;
+}
+.pixel-btn-blue:hover:not(:disabled) {
+  background-color: #4588F0;
+}
+
+.pixel-btn-green {
+  background-color: var(--arcade-green);
+  color: #FFFFFF;
+}
+.pixel-btn-green:hover:not(:disabled) {
+  background-color: #3EC868;
+}
+
+.pixel-btn-orange {
+  background-color: var(--arcade-orange);
+  color: var(--ink);
+}
+.pixel-btn-orange:hover:not(:disabled) {
+  background-color: #F8A143;
+}
+
+.pixel-btn-cream {
+  background-color: var(--panel-paper);
+  color: var(--ink);
+}
+.pixel-btn-cream:hover:not(:disabled) {
+  background-color: #FFFFFF;
+}
+
+.pixel-btn-putty {
+  background-color: var(--cabinet-body);
+  color: var(--ink);
+}
+.pixel-btn-putty:hover:not(:disabled) {
+  background-color: var(--cabinet-hi);
+}
+
+.pixel-btn-lavender {
+  background-color: var(--marquee-a);
+  color: var(--ink);
+}
+.pixel-btn-lavender:hover:not(:disabled) {
+  background-color: #C9BBF4;
+}
+
+/* Pixel Badge */
+.pixel-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+  font-family: 'Silkscreen', monospace;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 2px 2px 0 var(--ink);
+}
+
+/* Street Fighter HUD Health / Energy Bar */
+.arcade-hud-bar {
+  background-color: #2B1A1D;
+  border: 3px solid var(--ink);
+  padding: 2px;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.arcade-hud-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(
+    to bottom,
+    #FFF89A 0%,
+    #FFF89A 28%,
+    #FFE42B 28%,
+    #FFE42B 74%,
+    #D69F00 74%,
+    #D69F00 100%
+  );
+  transition: transform 260ms steps(8);
+}
+
+.arcade-hud-fill-green {
+  height: 100%;
+  width: 100%;
+  transform-origin: right center;
+  background: linear-gradient(
+    to bottom,
+    #95F7B2 0%,
+    #95F7B2 28%,
+    #2EB357 28%,
+    #2EB357 74%,
+    #1B7D3A 74%,
+    #1B7D3A 100%
+  );
+  transition: transform 260ms steps(8);
+}
+
+/* Arcade Control Deck Strip */
+.arcade-deck-strip {
+  background-color: var(--deck-base);
+  background-image: linear-gradient(
+    to bottom,
+    var(--deck-top) 0%,
+    var(--deck-top) 38%,
+    var(--deck-base) 38%,
+    var(--deck-base) 82%,
+    var(--deck-dark) 82%,
+    var(--deck-dark) 100%
+  );
+  border-top: 4px solid var(--ink);
+  border-bottom: 4px solid var(--ink);
+}
+
+/* Custom Pixel Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 12px;
+  height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: var(--cabinet-mid);
+  border-left: 2px solid var(--ink);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: var(--marquee-b);
+  border: 2px solid var(--ink);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--arcade-yellow);
 }
 
-/* Impeccable Motion Design System (Refined & Quieter) */
+/* Authentic 16-bit Pixel Animations (stepped timing where fitting) */
+@keyframes marqueeGlint {
+  0%, 72% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  76% {
+    opacity: 0.7;
+  }
+  92% {
+    transform: translateX(340%) skewX(-24deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(340%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes pixelBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes torchFlicker {
+  0%, 100% {
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+  33% {
+    transform: scaleY(1.08) translateY(-1px);
+    filter: brightness(1.12);
+  }
+  66% {
+    transform: scaleY(0.95);
+    filter: brightness(0.96);
+  }
+}
+
+@keyframes arcadeLampBlink {
+  0%, 49% {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+  50%, 100% {
+    opacity: 0.55;
+    filter: brightness(0.85);
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -39,7 +493,7 @@
 @keyframes tabSlide {
   from {
     opacity: 0;
-    transform: translateX(4px);
+    transform: translateX(6px);
   }
   to {
     opacity: 1;
@@ -50,7 +504,7 @@
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -60,7 +514,7 @@
 
 @keyframes checkPop {
   from {
-    transform: scale(0.85);
+    transform: scale(0.75);
     opacity: 0;
   }
   to {
@@ -71,31 +525,62 @@
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.25);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.45),
+      3px 3px 0 var(--ink),
+      0 0 0 0 rgba(255, 228, 43, 0.75);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(6, 182, 212, 0);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.45),
+      3px 3px 0 var(--ink),
+      0 0 0 6px rgba(255, 228, 43, 0);
   }
+}
+
+.animate-marquee-glint {
+  animation: marqueeGlint 5.5s linear infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 10s steps(12) infinite;
+}
+
+.animate-cloud-drift-slow {
+  animation: cloudDrift 15s steps(16) infinite reverse;
+}
+
+.animate-pixel-bob {
+  animation: pixelBob 1.8s steps(3) infinite;
+}
+
+.animate-torch-flicker {
+  animation: torchFlicker 0.6s steps(3) infinite;
+  transform-origin: bottom center;
+}
+
+.animate-arcade-blink {
+  animation: arcadeLampBlink 1.1s steps(2) infinite;
 }
 
 .animate-fade-in {
-  animation: fadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 180ms ease-out forwards;
 }
 
 .animate-tab-slide {
-  animation: tabSlide 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tabSlide 160ms steps(4) forwards;
 }
 
 .animate-modal-pop {
-  animation: modalPop 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalPop 160ms steps(4) forwards;
 }
 
 .animate-check-pop {
-  animation: checkPop 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: checkPop 140ms steps(3) forwards;
 }
 
 .animate-pulse-glow {
-  animation: pulseGlow 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+  animation: pulseGlow 1.1s steps(4) infinite;
 }
 
 /* Accessibility: Full reduced motion support */
@@ -107,4 +592,3 @@
     scroll-behavior: auto !important;
   }
 }
-
